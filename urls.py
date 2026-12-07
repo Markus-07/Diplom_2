@@ -1,5 +1,3 @@
-# Базовый URL сверь с документацией в уроке.
-# Встречаются два варианта: education-services.ru и nomoreparties.site
 BASE_URL = "https://stellarburgers.education-services.ru/api"
 
 ENDPOINT_REGISTER = f"{BASE_URL}/auth/register"
