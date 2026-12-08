@@ -1,29 +1,26 @@
-import allure
-import requests
+﻿import allure
 
-import urls
+import api
 
 
-@allure.title("Вход под существующим пользователем")
-def test_login_existing_user(registered_user):
-    user, _ = registered_user
-    with allure.step("Логинюсь под созданным пользователем"):
-        response = requests.post(
-            urls.ENDPOINT_LOGIN,
-            json={"email": user["email"], "password": user["password"]},
+class TestLoginUser:
+
+    @allure.title("Вход под существующим пользователем возвращает accessToken")
+    def test_login_existing_user(self, registered_user):
+        user, _, _ = registered_user
+
+        response = api.login({"email": user["email"], "password": user["password"]})
+
+        body = response.json()
+        assert response.status_code == 200
+        assert body["success"] is True
+        assert "accessToken" in body
+
+    @allure.title("Вход с несуществующей почтой и неверным паролем возвращает ошибку")
+    def test_login_wrong_credentials(self):
+        response = api.login(
+            {"email": "nonexistent_user_54321@test.ru", "password": "wrong_password"}
         )
-    assert response.status_code == 200
-    body = response.json()
-    assert body["success"] is True
-    assert "accessToken" in body
 
-
-@allure.title("Вход с неверным логином и паролем")
-def test_login_wrong_credentials():
-    with allure.step("Логинюсь несуществующими данными"):
-        response = requests.post(
-            urls.ENDPOINT_LOGIN,
-            json={"email": "nonexistent_user_54321@test.ru", "password": "wrong_password"},
-        )
-    assert response.status_code == 401
-    assert response.json()["message"] == "email or password are incorrect"
+        assert response.status_code == 401
+        assert response.json()["message"] == "email or password are incorrect"
