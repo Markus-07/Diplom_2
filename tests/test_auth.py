@@ -3,9 +3,9 @@
 import api
 
 
-@allure.title("Вход под существующим пользователем")
 class TestLoginUser:
 
+    @allure.title("Вход под существующим пользователем возвращает accessToken")
     def test_login_existing_user(self, registered_user):
         user, _, _ = registered_user
 
@@ -16,6 +16,7 @@ class TestLoginUser:
         assert body["success"] is True
         assert "accessToken" in body
 
+    @allure.title("Вход с несуществующей почтой и неверным паролем возвращает ошибку")
     def test_login_wrong_credentials(self):
         response = api.login(
             {"email": "nonexistent_user_54321@test.ru", "password": "wrong_password"}

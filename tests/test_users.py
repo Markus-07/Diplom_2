@@ -4,9 +4,9 @@ import pytest
 import api
 
 
-@allure.title("Создание уникального пользователя: успех")
 class TestCreateUser:
 
+    @allure.title("Создание уникального пользователя возвращает данные пользователя")
     def test_create_unique_user(self, registered_user):
         user, _, response = registered_user
 
@@ -15,6 +15,7 @@ class TestCreateUser:
         assert body["success"] is True
         assert body["user"]["email"] == user["email"]
 
+    @allure.title("Создание пользователя с занятой почтой возвращает ошибку")
     def test_create_existing_user(self, registered_user):
         user, _, _ = registered_user
 
@@ -24,6 +25,7 @@ class TestCreateUser:
         assert response.json()["message"] == "User already exists"
 
     @pytest.mark.parametrize("missing_field", ["email", "password", "name"])
+    @allure.title("Создание пользователя без обязательного поля возвращает ошибку")
     def test_create_user_missing_field(self, user_data, missing_field):
         payload = dict(user_data)
         payload.pop(missing_field)

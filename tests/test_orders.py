@@ -3,9 +3,9 @@
 import api
 
 
-@allure.title("Создание заказа")
 class TestCreateOrder:
 
+    @allure.title("Создание заказа авторизованным пользователем возвращает номер заказа")
     def test_create_order_with_auth(self, registered_user):
         _, token, _ = registered_user
         ingredient_ids = api.get_ingredient_ids()
@@ -17,6 +17,7 @@ class TestCreateOrder:
         assert body["success"] is True
         assert "number" in body["order"]
 
+    @allure.title("Создание заказа без авторизации возвращает номер заказа")
     def test_create_order_without_auth(self):
         ingredient_ids = api.get_ingredient_ids()
 
@@ -28,6 +29,7 @@ class TestCreateOrder:
         assert body["success"] is True
         assert "number" in body["order"]
 
+    @allure.title("Создание заказа без ингредиентов возвращает ошибку")
     def test_create_order_without_ingredients(self, registered_user):
         _, token, _ = registered_user
 
@@ -36,6 +38,7 @@ class TestCreateOrder:
         assert response.status_code == 400
         assert response.json()["message"] == "Ingredient ids must be provided"
 
+    @allure.title("Создание заказа с невалидным хэшем ингредиента возвращает ошибку сервера")
     def test_create_order_invalid_hash(self, registered_user):
         _, token, _ = registered_user
 
